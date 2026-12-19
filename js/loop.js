@@ -355,7 +355,7 @@
     const { ctx } = st;
     const draw = (time) => {
       ctx.clearRect(0, 0, st.W, st.H);
-      drawInfinity(ctx, st.W, st.H, time, 0, 0.6);
+      drawInfinity(ctx, st.W, st.H, time, 0, 0.9);
     };
     if (reducedMotion) {
       draw(1.0);
