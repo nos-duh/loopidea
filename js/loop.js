@@ -99,7 +99,11 @@
   const mctx = mandel.getContext("2d");
   function drawMandelbrot(ctx, W, H, t) {
     const zoom = (Math.sin(t * Math.PI / 2) + 0.49) / 1.49;
-    const mw = 240, mh = Math.max(1, Math.round(mw * H / W));
+    // Resolution: about half the screen's real pixel width, capped at 720 columns
+    // (3x the old 240) so the zoom stays smooth.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const mw = Math.min(720, Math.max(240, Math.round(W * dpr * 0.5)));
+    const mh = Math.max(1, Math.round(mw * H / W));
     if (mandel.width !== mw || mandel.height !== mh) { mandel.width = mw; mandel.height = mh; }
     const img = mctx.createImageData(mw, mh);
     const halfR = 3 * zoom * zoom, halfI = halfR * (mh / mw);
@@ -109,6 +113,14 @@
       const imag = -halfI + (2 * halfI * py) / mh;
       for (let px = 0; px < mw; px++, i += 4) {
         const real = -halfR + (2 * halfR * px) / mw;
+        // Shortcut: points in the main cardioid or the period-2 circle are
+        // in the set, so skip the 30 iterations and leave them black.
+        const xq = real - 0.25, q = xq * xq + imag * imag;
+        if (q * (q + xq) <= 0.25 * imag * imag ||
+            (real + 1) * (real + 1) + imag * imag <= 0.0625) {
+          img.data[i + 3] = 255;
+          continue;
+        }
         let zr = 0, zi = 0, n = 0;
         while (zr * zr + zi * zi <= 4 && n < maxCount) {
           const zr2 = zr * zr - zi * zi + real;
