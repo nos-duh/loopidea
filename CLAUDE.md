@@ -20,4 +20,5 @@ Personal site for code, writing, papers, and ideas. Plain static HTML/CSS, no bu
 ## Conventions
 - The header and footer are copied into every page. If you change nav links, update them on every page, including `posts/`.
 - Pages in `posts/` use `../` paths.
+- Cache busting: every page links `css/style.css?v=N` (and index.html links `js/loop.js?v=N`). GitHub Pages lets browsers cache files for 10 minutes, so after changing the CSS or JS, bump N on every page or returning visitors (Brave especially) keep the old file.
 - Entries marked "Example" are placeholders. Replace them when real content arrives.
