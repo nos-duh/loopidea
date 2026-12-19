@@ -97,22 +97,34 @@
   /* ---------- intro scene 1: Mandelbrot zoom ---------- */
   const mandel = document.createElement("canvas");
   const mctx = mandel.getContext("2d");
+  // Fraction of the screen's real pixels to compute. It starts at full
+  // resolution and drops automatically if a frame takes too long.
+  let mandelQuality = 1;
   function drawMandelbrot(ctx, W, H, t) {
+    const started = performance.now();
     const zoom = (Math.sin(t * Math.PI / 2) + 0.49) / 1.49;
-    // Resolution: about half the screen's real pixel width, capped at 720 columns
-    // (3x the old 240) so the zoom stays smooth.
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const mw = Math.min(720, Math.max(240, Math.round(W * dpr * 0.5)));
+    const mw = Math.max(160, Math.round(W * dpr * mandelQuality));
     const mh = Math.max(1, Math.round(mw * H / W));
     if (mandel.width !== mw || mandel.height !== mh) { mandel.width = mw; mandel.height = mh; }
     const img = mctx.createImageData(mw, mh);
-    const halfR = 3 * zoom * zoom, halfI = halfR * (mh / mw);
+    // Same view as the Java version (zoom, 1.5x scale, rotation), but computed
+    // for each screen pixel directly instead of drawing a stretched, rotated image.
+    // Screen offset (dx, dy) from the center maps to the complex point
+    // (k/1.5) * R(-angle) * (dx, dy), where k is complex units per CSS pixel.
+    const halfR = 3 * zoom * zoom;
+    const k = (2 * halfR) / W / 1.5;
+    const angle = ((180 - zoom * 180) * Math.PI) / 180;
+    const cos = Math.cos(angle) * k, sin = Math.sin(angle) * k;
+    const sx = W / mw, sy = H / mh;
     const maxCount = 30;
     let i = 0;
     for (let py = 0; py < mh; py++) {
-      const imag = -halfI + (2 * halfI * py) / mh;
+      const dy = (py + 0.5) * sy - H / 2;
       for (let px = 0; px < mw; px++, i += 4) {
-        const real = -halfR + (2 * halfR * px) / mw;
+        const dx = (px + 0.5) * sx - W / 2;
+        const real = cos * dx + sin * dy;
+        const imag = -sin * dx + cos * dy;
         // Shortcut: points in the main cardioid or the period-2 circle are
         // in the set, so skip the 30 iterations and leave them black.
         const xq = real - 0.25, q = xq * xq + imag * imag;
@@ -139,13 +151,15 @@
     }
     mctx.putImageData(img, 0, 0);
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.translate(W / 2, H / 2);
-    ctx.scale(1.5, 1.5);
-    ctx.rotate(((180 - zoom * 180) * Math.PI) / 180);
-    ctx.translate(-W / 2, -H / 2);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(mandel, 0, 0, W, H);
     ctx.restore();
+
+    // Keep it smooth: aim for about 14 ms of math per frame. Work grows with
+    // the square of the quality, so adjust by the square root of the ratio.
+    const ms = performance.now() - started;
+    if (ms > 18) mandelQuality = Math.max(0.35, mandelQuality * Math.sqrt(14 / ms));
   }
 
   /* ---------- intro scene 2: recursive rotating squares ---------- */
