@@ -42,7 +42,7 @@
     const state = { ctx, W: 0, H: 0 };
     function resize() {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       state.W = Math.max(1, r.width);
       state.H = Math.max(1, r.height);
       canvas.width = Math.round(state.W * dpr);
@@ -97,12 +97,90 @@
   /* ---------- intro scene 1: Mandelbrot zoom ---------- */
   const mandel = document.createElement("canvas");
   const mctx = mandel.getContext("2d");
+  // GPU version (WebGL): the graphics card runs this small program once for
+  // every screen pixel, all in parallel, so it can use the full screen
+  // resolution and average 4 samples per pixel for smooth edges.
+  const FRAG = `
+    precision highp float;
+    uniform vec2 uRes;   // canvas size in real pixels
+    uniform vec2 uCS;    // (cos, sin) of the rotation, times complex units per pixel
+    vec3 shade(vec2 frag) {
+      float dx = frag.x - uRes.x * 0.5;
+      float dy = uRes.y * 0.5 - frag.y;          // screen y points down
+      vec2 c = vec2(uCS.x * dx + uCS.y * dy, -uCS.y * dx + uCS.x * dy);
+      vec2 z = vec2(0.0);
+      float n = 0.0;
+      for (int i = 0; i < 30; i++) {
+        if (dot(z, z) > 4.0) break;
+        z = vec2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
+        n += 1.0;
+      }
+      if (n >= 30.0) return vec3(0.0);           // inside the set: black
+      float t = n / 30.0;                        // same colors as the Java version
+      return vec3(min(1.0, 3.0 * t), min(1.0, 3.0 * t * t), t * t * t);
+    }
+    void main() {
+      vec3 col = shade(gl_FragCoord.xy + vec2(-0.25, -0.25))
+               + shade(gl_FragCoord.xy + vec2( 0.25, -0.25))
+               + shade(gl_FragCoord.xy + vec2(-0.25,  0.25))
+               + shade(gl_FragCoord.xy + vec2( 0.25,  0.25));
+      gl_FragColor = vec4(col * 0.25, 1.0);
+    }`;
+  let glMandel = null; // null = not tried yet, false = unavailable
+  function initGL() {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+      if (!gl) return false;
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER,
+        "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      // one big triangle that covers the whole canvas
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      return { canvas, gl, uRes: gl.getUniformLocation(prog, "uRes"), uCS: gl.getUniformLocation(prog, "uCS") };
+    } catch (e) {
+      return false;
+    }
+  }
+  function drawMandelbrotGL(ctx, W, H, zoom) {
+    const { canvas, gl, uRes, uCS } = glMandel;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    // complex units per real pixel, including the Java version's 1.5x scale
+    const k = (2 * 3 * zoom * zoom) / w / 1.5;
+    const angle = ((180 - zoom * 180) * Math.PI) / 180;
+    gl.uniform2f(uRes, w, h);
+    gl.uniform2f(uCS, Math.cos(angle) * k, Math.sin(angle) * k);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    ctx.drawImage(canvas, 0, 0, W, H);
+  }
+
+  // CPU fallback, used only if the browser has WebGL turned off.
   // Fraction of the screen's real pixels to compute. It starts at full
   // resolution and drops automatically if a frame takes too long.
   let mandelQuality = 1;
   function drawMandelbrot(ctx, W, H, t) {
-    const started = performance.now();
     const zoom = (Math.sin(t * Math.PI / 2) + 0.49) / 1.49;
+    if (glMandel === null) glMandel = initGL();
+    if (glMandel) return drawMandelbrotGL(ctx, W, H, zoom);
+    const started = performance.now();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const mw = Math.max(160, Math.round(W * dpr * mandelQuality));
     const mh = Math.max(1, Math.round(mw * H / W));
