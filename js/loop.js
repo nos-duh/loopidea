@@ -322,6 +322,7 @@
       if (finished) return;
       finished = true;
       unblock();
+      removeEventListener("keydown", skipKey);
       try { sessionStorage.setItem("loopidea-intro", "1"); } catch (e) {}
       root.classList.add("intro-reveal");
       intro.classList.add("done");
@@ -333,7 +334,8 @@
     }
     intro.querySelector(".skip-intro").addEventListener("click", finish);
     intro.addEventListener("click", finish);
-    addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") finish(); }, { once: true });
+    function skipKey(e) { if (e.key === "Escape" || e.key === " " || e.key === "Enter") finish(); }
+    addEventListener("keydown", skipKey);
 
     const start = clock();
     function frame() {
@@ -388,6 +390,25 @@
   // One shared clock so the intro's last scene lines up exactly with the hero.
   const t0 = performance.now();
   const clock = () => (performance.now() - t0) / 1000;
+
+  /* ---------- replay button (bottom corner of the title screen) ---------- */
+  function replayIntro() {
+    const root = document.documentElement;
+    if (root.classList.contains("play-intro")) return; // already playing
+    const old = document.getElementById("intro"); // unused placeholder from page load
+    if (old) old.remove();
+    const intro = document.createElement("div");
+    intro.id = "intro";
+    intro.setAttribute("aria-hidden", "true");
+    intro.innerHTML = '<canvas></canvas><button class="skip-intro" type="button">Skip intro</button>';
+    document.body.prepend(intro);
+    scrollTo({ top: 0, behavior: "instant" });
+    root.classList.remove("intro-reveal");
+    root.classList.add("play-intro");
+    runIntro(clock);
+  }
+  const replayBtn = document.querySelector(".replay-intro");
+  if (replayBtn) replayBtn.addEventListener("click", replayIntro);
 
   runHero(clock);
   runIntro(clock);
