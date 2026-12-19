@@ -3,7 +3,8 @@
 Personal site for code, writing, papers, and ideas. Plain static HTML/CSS, no build step, so it can be hosted directly on GitHub Pages. The domain is registered at GoDaddy, and `CNAME` holds the custom domain for GitHub Pages.
 
 ## Layout
-- `index.html`: full-screen hero (the name plus the acronym), then tiles linking to the four sections
+- `index.html`: full-screen hero (the name plus the acronym), then the "What is this?" and "About me" sections (Hudson's own words, so edit them only when he asks), then tiles linking to the four sections
+- Contact: hudson@loopidea.me, in every footer and at the end of "About me". The address is assembled by a one-line script from `data-u`/`data-d` so it isn't written out in plain text for scrapers.
 - `code.html`, `writing.html`, `papers.html`, `ideas.html`: section list pages, in that nav order. Each entry is an `<li class="entry">`, newest first.
 - `posts/`: one HTML page per full piece (stories, write-ups, longer ideas). Start from `posts/_template.html` and set the body class plus the "Back to" link to the right section.
 - `files/`: PDFs and downloads (papers)
