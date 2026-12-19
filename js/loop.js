@@ -1,0 +1,257 @@
+/*
+ * loopidea: opening intro + live ∞ hero animation.
+ * Ported to JavaScript canvas from Hudson's Java GraphicsRecursionProjectDrawing
+ * (Mandelbrot zoom, recursive squares, recursive heptagons, icosahedra on an ∞ path).
+ */
+(function () {
+  "use strict";
+
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const VERTS = [
+    [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
+    [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+    [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1],
+  ];
+  // Face 18 is {8, 6, 7}. The Java version had {3, 6, 7}, which drew the
+  // edge 3–7 straight through the inside of the icosahedron.
+  const FACES = [
+    [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+    [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+    [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  ];
+  // the 30 unique edges, so each line is drawn once
+  const EDGES = (() => {
+    const seen = new Set(), out = [];
+    for (const [a, b, c] of FACES) {
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+        const k = Math.min(p, q) + "-" + Math.max(p, q);
+        if (!seen.has(k)) { seen.add(k); out.push([p, q]); }
+      }
+    }
+    return out;
+  })();
+
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) => Math.sin(clamp01(t) * Math.PI / 2);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- canvas helper (sharp on hi-DPI screens) ---------- */
+  function setupCanvas(canvas) {
+    const ctx = canvas.getContext("2d");
+    const state = { ctx, W: 0, H: 0 };
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.W = Math.max(1, r.width);
+      state.H = Math.max(1, r.height);
+      canvas.width = Math.round(state.W * dpr);
+      canvas.height = Math.round(state.H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+    return state;
+  }
+
+  /* ---------- icosahedra on the ∞ path ---------- */
+  // x = sin(t), y = sin(2t) traces a sideways figure 8, the ∞ shape.
+  function drawInfinity(ctx, W, H, time, shift, alpha) {
+    // keep the path wider than tall so it reads as ∞ on any window shape
+    const ampX = Math.min(W * (W < 700 ? 0.42 : 0.36), H * 0.8);
+    const ampY = Math.min(ampX * 0.5, H * 0.33);
+    const scale = Math.min(Math.min(W, H) / 20, ampX / 10);
+    const dist = 10;
+    const ax = time * 1.5, ay = time * 1.05;
+    const proj = VERTS.map(([x, y, z]) => {
+      const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+      const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+      const x1 = x * Math.cos(ay) + z1 * Math.sin(ay);
+      const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+      const f = dist / (dist - z2); // perspective projection
+      return [x1 * scale * f, -y1 * scale * f];
+    });
+    const timeF = time * 4;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = alpha;
+    for (let k = 0; k < 21; k++) {
+      const tt = time * 0.6 + (k * Math.PI * 2) / 21;
+      const heat = clamp01(0.3 + 0.5 * Math.sin(timeF * 1.5 + k));
+      const r = 0.6 + 0.4 * heat, g = 0.1 + 0.25 * heat, b = 0.01 * heat;
+      ctx.strokeStyle = `rgb(${(clamp01(r) * 255) | 0},${(g * 255) | 0},${(b * 255) | 0})`;
+      const cx = W / 2 + Math.sin(tt) * ampX * (1 - shift);
+      const cy = H / 2 + Math.sin(2 * tt) * ampY;
+      const offsets = shift > 0.001 ? [H * shift, -H * shift] : [0];
+      ctx.beginPath();
+      for (const off of offsets) {
+        for (const [p, q] of EDGES) {
+          ctx.moveTo(cx + proj[p][0], cy + off + proj[p][1]);
+          ctx.lineTo(cx + proj[q][0], cy + off + proj[q][1]);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- intro scene 1: Mandelbrot zoom ---------- */
+  const mandel = document.createElement("canvas");
+  const mctx = mandel.getContext("2d");
+  function drawMandelbrot(ctx, W, H, t) {
+    const zoom = (Math.sin(t * Math.PI / 2) + 0.49) / 1.49;
+    const mw = 240, mh = Math.max(1, Math.round(mw * H / W));
+    if (mandel.width !== mw || mandel.height !== mh) { mandel.width = mw; mandel.height = mh; }
+    const img = mctx.createImageData(mw, mh);
+    const halfR = 3 * zoom * zoom, halfI = halfR * (mh / mw);
+    const maxCount = 30;
+    let i = 0;
+    for (let py = 0; py < mh; py++) {
+      const imag = -halfI + (2 * halfI * py) / mh;
+      for (let px = 0; px < mw; px++, i += 4) {
+        const real = -halfR + (2 * halfR * px) / mw;
+        let zr = 0, zi = 0, n = 0;
+        while (zr * zr + zi * zi <= 4 && n < maxCount) {
+          const zr2 = zr * zr - zi * zi + real;
+          zi = 2 * zr * zi + imag;
+          zr = zr2;
+          n++;
+        }
+        if (n < maxCount) {
+          const c = n / maxCount;
+          img.data[i] = Math.min(1, 3 * c) * 255;
+          img.data[i + 1] = Math.min(1, 3 * c * c) * 255;
+          img.data[i + 2] = c * c * c * 255;
+        }
+        img.data[i + 3] = 255;
+      }
+    }
+    mctx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(1.5, 1.5);
+    ctx.rotate(((180 - zoom * 180) * Math.PI) / 180);
+    ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(mandel, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  /* ---------- intro scene 2: recursive rotating squares ---------- */
+  function drawSquares(ctx, W, H, t, iter = 1) {
+    if (iter === 31) return;
+    const s = Math.sin(t * Math.PI / 2);
+    const k = Math.max(W, H) / 900;
+    const r = Math.max(0, 255 - (Math.pow(1.3, iter) * s) / 6);
+    const g = Math.max(0, 165 - (Math.pow(1.3, iter) * s) / 6);
+    const size = Math.pow(1.3, iter) * s * 0.5 * k;
+    const angle = (Math.PI * iter) / (2 + s * 0.64);
+    ctx.save();
+    ctx.strokeStyle = `rgb(${r | 0},${g | 0},0)`;
+    ctx.lineWidth = 2;
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(angle);
+    ctx.strokeRect(-size / 2, -size / 2, size, size);
+    ctx.restore();
+    drawSquares(ctx, W, H, t, iter + 1);
+  }
+
+  /* ---------- intro scene 3: recursive heptagons ---------- */
+  function hsv(h, s, v) {
+    const i = Math.floor(h * 6), f = h * 6 - i;
+    const p = v * (1 - s), q = v * (1 - f * s), u = v * (1 - (1 - f) * s);
+    const [r, g, b] = [[v, u, p], [q, v, p], [p, v, u], [p, q, v], [u, p, v], [v, p, q]][i % 6];
+    return `rgb(${(r * 255) | 0},${(g * 255) | 0},${(b * 255) | 0})`;
+  }
+  function drawPolygons(ctx, cx, cy, radius, sides, rotation, depth, flow) {
+    if (depth === 0) return;
+    const xs = [], ys = [];
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = rotation + (2 * Math.PI * i) / sides;
+      xs.push(cx + Math.cos(a) * radius * flow * 1.2);
+      ys.push(cy + Math.sin(a) * radius * flow * 1.2);
+      i ? ctx.lineTo(xs[i], ys[i]) : ctx.moveTo(xs[i], ys[i]);
+    }
+    ctx.closePath();
+    const t = depth / 5;
+    ctx.fillStyle = hsv(0.02 + 0.03 * t, 1, 0.5 + 0.3 * t);
+    ctx.fill();
+    const newR = radius * (0.52 - 0.15 * flow) * 1.1;
+    for (let i = 0; i < sides; i++) {
+      drawPolygons(ctx, xs[i], ys[i], newR, sides, rotation + flow * 0.6, depth - 1, flow);
+    }
+  }
+
+  /* ---------- opening intro ---------- */
+  // Scene timings (seconds), close to the Java version's beat timing.
+  const T_SQUARES = 1.2, T_POLY = 2.32, T_INF = 3.42, T_SETTLED = 4.42, T_END = 5.0;
+
+  function runIntro(clock) {
+    const root = document.documentElement;
+    const intro = document.getElementById("intro");
+    if (!intro || !root.classList.contains("play-intro")) return;
+    const st = setupCanvas(intro.querySelector("canvas")); // st.W / st.H stay current on resize
+    const { ctx } = st;
+    let finished = false;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      try { sessionStorage.setItem("loopidea-intro", "1"); } catch (e) {}
+      intro.classList.add("done");
+      setTimeout(() => { root.classList.remove("play-intro"); intro.remove(); }, 650);
+    }
+    intro.querySelector(".skip-intro").addEventListener("click", finish);
+    intro.addEventListener("click", finish);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") finish(); }, { once: true });
+
+    const start = clock();
+    function frame() {
+      if (finished) return;
+      const t = clock() - start;
+      const { W, H } = st;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+      if (t < T_SQUARES) drawMandelbrot(ctx, W, H, t);
+      else if (t < T_POLY) drawSquares(ctx, W, H, t - T_SQUARES);
+      else if (t < T_INF) drawPolygons(ctx, W / 2, H / 2, Math.max(W, H) / 5, 7, t * 1.2, 5, ease(t - T_POLY));
+      else drawInfinity(ctx, W, H, clock(), 1 - ease(t - T_INF), 1);
+      if (t >= T_END) return finish();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  /* ---------- live hero ∞ ---------- */
+  function runHero(clock) {
+    const canvas = document.getElementById("hero-canvas");
+    if (!canvas) return;
+    const st = setupCanvas(canvas);
+    const { ctx } = st;
+    const draw = (time) => {
+      ctx.clearRect(0, 0, st.W, st.H);
+      drawInfinity(ctx, st.W, st.H, time, 0, 0.6);
+    };
+    if (reducedMotion) {
+      draw(1.0);
+      new ResizeObserver(() => draw(1.0)).observe(canvas);
+      return;
+    }
+    let visible = true, running = false;
+    function frame() {
+      if (!visible) { running = false; return; }
+      draw(clock());
+      requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !running) { running = true; requestAnimationFrame(frame); }
+    }).observe(canvas);
+  }
+
+  // One shared clock so the intro's last scene lines up exactly with the hero.
+  const t0 = performance.now();
+  const clock = () => (performance.now() - t0) / 1000;
+
+  runHero(clock);
+  runIntro(clock);
+})();

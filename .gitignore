@@ -1,0 +1,7 @@
+# Local-only Claude Code settings
+.claude/settings.local.json
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

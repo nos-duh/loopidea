@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loopidea</title>
+  <meta name="description" content="Lots of odd projects, ideas, drafts, essays, anything.">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Play the opening intro once per visit (skipped for reduced-motion users).
+    try {
+      if (!sessionStorage.getItem("loopidea-intro") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("play-intro");
+      }
+    } catch (e) {}
+  </script>
+  <script src="js/loop.js" defer></script>
+</head>
+<body>
+  <div id="intro" aria-hidden="true">
+    <canvas></canvas>
+    <button class="skip-intro" type="button">Skip intro</button>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">loopidea</a>
+      <nav class="nav">
+        <a href="code.html">Code</a>
+        <a href="writing.html">Writing</a>
+        <a href="papers.html">Papers</a>
+        <a href="ideas.html">Ideas</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <h1>Loopidea</h1>
+      <p class="acronym" aria-label="Lots of odd projects, ideas, drafts, essays, anything">
+        <span><b>L</b>ots</span> <span><b>o</b>f</span> <span><b>o</b>dd</span>
+        <span><b>p</b>rojects,</span> <span><b>i</b>deas,</span> <span><b>d</b>rafts,</span>
+        <span><b>e</b>ssays,</span> <span><b>a</b>nything</span>
+      </p>
+      <a class="scroll-cue" href="#sections" aria-label="Scroll to sections">↓</a>
+    </div>
+  </section>
+
+  <main class="wrap" id="sections">
+    <section class="tiles">
+      <a class="tile c-code" href="code.html">
+        <h2>Code</h2>
+        <p>Programs, experiments, and things I've built.</p>
+      </a>
+      <a class="tile c-writing" href="writing.html">
+        <h2>Writing</h2>
+        <p>Stories, poems, and other creative pieces.</p>
+      </a>
+      <a class="tile c-papers" href="papers.html">
+        <h2>Papers</h2>
+        <p>Longer, researched work and essays.</p>
+      </a>
+      <a class="tile c-ideas" href="ideas.html">
+        <h2>Ideas</h2>
+        <p>Rabbit holes, drafts, and open questions.</p>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Loopidea</span>
+      <span>loopidea.me</span>
+    </div>
+  </footer>
+</body>
+</html>
