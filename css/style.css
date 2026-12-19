@@ -268,3 +268,9 @@ h2.section-label {
   font-size: .85rem; padding: 1.5rem 0 2.5rem;
 }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.site-footer a {
+  color: var(--ink); text-decoration: underline;
+  text-decoration-color: rgb(255 122 26 / .45); text-underline-offset: 3px;
+  transition: color .2s, text-decoration-color .2s;
+}
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--accent); text-decoration-color: var(--accent); }
