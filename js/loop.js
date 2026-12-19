@@ -296,14 +296,36 @@
     if (!intro || !root.classList.contains("play-intro")) return;
     const st = setupCanvas(intro.querySelector("canvas")); // st.W / st.H stay current on resize
     const { ctx } = st;
-    let finished = false;
+    let finished = false, removed = false;
 
+    // Ignore scrolling while the intro plays, without hiding the scrollbar.
+    const block = (e) => e.preventDefault();
+    const blockKeys = (e) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(e.key)) e.preventDefault();
+    };
+    addEventListener("wheel", block, { passive: false });
+    addEventListener("touchmove", block, { passive: false });
+    addEventListener("keydown", blockKeys);
+    const unblock = () => {
+      removeEventListener("wheel", block);
+      removeEventListener("touchmove", block);
+      removeEventListener("keydown", blockKeys);
+    };
+
+    // The reveal: the intro keeps animating while it fades out (no frozen frame),
+    // the title fades in, and the top bar slides down. Timings live in style.css.
     function finish() {
       if (finished) return;
       finished = true;
+      unblock();
       try { sessionStorage.setItem("loopidea-intro", "1"); } catch (e) {}
+      root.classList.add("intro-reveal");
       intro.classList.add("done");
-      setTimeout(() => { root.classList.remove("play-intro"); intro.remove(); }, 650);
+      setTimeout(() => {
+        removed = true;
+        root.classList.remove("play-intro", "intro-reveal");
+        intro.remove();
+      }, 3400);
     }
     intro.querySelector(".skip-intro").addEventListener("click", finish);
     intro.addEventListener("click", finish);
@@ -311,7 +333,7 @@
 
     const start = clock();
     function frame() {
-      if (finished) return;
+      if (removed) return;
       const t = clock() - start;
       const { W, H } = st;
       ctx.fillStyle = "#000";
@@ -320,7 +342,7 @@
       else if (t < T_POLY) drawSquares(ctx, W, H, t - T_SQUARES);
       else if (t < T_INF) drawPolygons(ctx, W / 2, H / 2, Math.max(W, H) / 5, 7, t * 1.2, 5, ease(t - T_POLY));
       else drawInfinity(ctx, W, H, clock(), 1 - ease(t - T_INF), 1);
-      if (t >= T_END) return finish();
+      if (t >= T_END) finish();
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
