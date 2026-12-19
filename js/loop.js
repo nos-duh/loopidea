@@ -32,6 +32,7 @@
     return out;
   })();
 
+  const HERO_ALPHA = 0.9; // brightness of the ∞, shared by the intro and the title screen
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => Math.sin(clamp01(t) * Math.PI / 2);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -56,7 +57,10 @@
 
   /* ---------- icosahedra on the ∞ path ---------- */
   // x = sin(t), y = sin(2t) traces a sideways figure 8, the ∞ shape.
-  function drawInfinity(ctx, W, H, time, shift, alpha) {
+  // box (optional) = the area to fit the ∞ into, in canvas coordinates. The
+  // intro passes the title screen's area so the two line up exactly.
+  function drawInfinity(ctx, cw, ch, time, shift, alpha, box) {
+    const { x: bx = 0, y: by = 0, w: W = cw, h: H = ch } = box || {};
     // keep the path wider than tall so it reads as ∞ on any window shape
     const ampX = Math.min(W * (W < 700 ? 0.42 : 0.36), H * 0.8);
     const ampY = Math.min(ampX * 0.5, H * 0.33);
@@ -79,8 +83,8 @@
       const heat = clamp01(0.3 + 0.5 * Math.sin(timeF * 1.5 + k));
       const r = 0.6 + 0.4 * heat, g = 0.1 + 0.25 * heat, b = 0.01 * heat;
       ctx.strokeStyle = `rgb(${(clamp01(r) * 255) | 0},${(g * 255) | 0},${(b * 255) | 0})`;
-      const cx = W / 2 + Math.sin(tt) * ampX * (1 - shift);
-      const cy = H / 2 + Math.sin(2 * tt) * ampY;
+      const cx = bx + W / 2 + Math.sin(tt) * ampX * (1 - shift);
+      const cy = by + H / 2 + Math.sin(2 * tt) * ampY;
       const offsets = shift > 0.001 ? [H * shift, -H * shift] : [0];
       ctx.beginPath();
       for (const off of offsets) {
@@ -341,7 +345,14 @@
       if (t < T_SQUARES) drawMandelbrot(ctx, W, H, t);
       else if (t < T_POLY) drawSquares(ctx, W, H, t - T_SQUARES);
       else if (t < T_INF) drawPolygons(ctx, W / 2, H / 2, Math.max(W, H) / 5, 7, t * 1.2, 5, ease(t - T_POLY));
-      else drawInfinity(ctx, W, H, clock(), 1 - ease(t - T_INF), 1);
+      else {
+        // Draw in exactly the title screen's spot, size and brightness, so the
+        // ∞ underneath is hidden behind this one and the fade shows one animation.
+        const hero = document.getElementById("hero-canvas");
+        const r = hero ? hero.getBoundingClientRect() : null;
+        const box = r && r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+        drawInfinity(ctx, W, H, clock(), 1 - ease(t - T_INF), HERO_ALPHA, box);
+      }
       if (t >= T_END) finish();
       requestAnimationFrame(frame);
     }
@@ -355,7 +366,7 @@
     const { ctx } = st;
     const draw = (time) => {
       ctx.clearRect(0, 0, st.W, st.H);
-      drawInfinity(ctx, st.W, st.H, time, 0, 0.9);
+      drawInfinity(ctx, st.W, st.H, time, 0, HERO_ALPHA);
     };
     if (reducedMotion) {
       draw(1.0);
