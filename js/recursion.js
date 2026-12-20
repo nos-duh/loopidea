@@ -26,8 +26,10 @@
   const small = document.createElement("canvas"); // for the pixelate effect
   const sctx = small.getContext("2d");
   let S = 1; // real pixels per Java pixel
+  let rendering = false; // true while _render/ draws exact frames for a video file
 
   function resize() {
+    if (rendering) return;
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const w = Math.max(2, Math.round(r.width * dpr));
@@ -453,7 +455,7 @@
   function now() { return performance.now() / 1000; }
   function current() { return playing ? (now() - start) % LOOP : pausedAt; }
   function play() {
-    if (playing) return;
+    if (playing || rendering) return;
     playing = true;
     start = now() - pausedAt;
     requestAnimationFrame(tick);
@@ -516,6 +518,21 @@
     if (visible && !userPaused) play();
     else if (!visible && playing) pause();
   }, { threshold: 0.25 }).observe(stage);
+
+  // Used by _render/render.html (not published) to draw exact frames for a video file.
+  window.RPRender = {
+    frame(t, width) {
+      rendering = true;
+      playing = false;
+      if (canvas.width !== width) {
+        canvas.width = buf.width = width;
+        canvas.height = buf.height = Math.round((width * VH) / VW);
+        S = width / VW;
+      }
+      draw(t);
+      return canvas;
+    },
+  };
 
   new ResizeObserver(resize).observe(canvas);
   resize();

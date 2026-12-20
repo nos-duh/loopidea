@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Render the recursion animation</title>
+  <style>
+    body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; padding: 1rem; }
+    .rp-stage { width: 480px; }
+    .rp-stage canvas { width: 480px; display: block; }
+  </style>
+</head>
+<body>
+  <!-- Renders js/recursion.js frame by frame and sends each PNG to render-server.ps1,
+       which pipes them into ffmpeg. Start it with: powershell -File _render/render-server.ps1 -->
+  <p id="status">Loading…</p>
+  <figure class="rp">
+    <div class="rp-stage"><canvas></canvas><button class="rp-big" hidden></button></div>
+    <button class="rp-play"></button><button class="rp-restart"></button>
+    <span class="rp-time"></span><button class="rp-full"></button>
+  </figure>
+  <script src="../js/recursion.js"></script>
+  <script>
+    (async function () {
+      const q = new URLSearchParams(location.search);
+      const W = +(q.get("w") || 3840), FPS = +(q.get("fps") || 60), SECONDS = +(q.get("s") || 18);
+      const total = Math.round(FPS * SECONDS);
+      const status = document.getElementById("status");
+      const post = (path, body) => fetch(path, { method: "POST", body });
+      await post("/__begin?fps=" + FPS, "");
+      const t0 = performance.now();
+      for (let i = 0; i < total; i++) {
+        const c = RPRender.frame(i / FPS, W);
+        const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+        const res = await post("/__frame", blob);
+        if (!res.ok) { status.textContent = "Error at frame " + i; return; }
+        if (i % 10 === 0) {
+          const per = (performance.now() - t0) / (i + 1);
+          status.textContent = `Frame ${i + 1} / ${total} · about ${Math.round((per * (total - i)) / 1000)} s left`;
+        }
+      }
+      status.textContent = "Encoding…";
+      const done = await (await post("/__end", "")).text();
+      status.textContent = "DONE " + done;
+    })();
+  </script>
+</body>
+</html>
