@@ -80,8 +80,34 @@
   }
 
   // ---------- saving ----------
+  // Turn a link the browser made absolute (http://127.0.0.1:8090/...) back into a relative one.
+  function relativeHref(href) {
+    let u;
+    try { u = new URL(href, location.href); } catch (e) { return href; }
+    if (u.origin !== location.origin) return href;
+    const from = location.pathname.split("/").slice(1, -1);
+    const to = u.pathname.split("/").slice(1);
+    let i = 0;
+    while (i < from.length && i < to.length - 1 && from[i] === to[i]) i++;
+    return "../".repeat(from.length - i) + to.slice(i).join("/") + u.hash;
+  }
+
+  // Remove what the browser's editing adds: inline styles, editor classes, absolute links.
   function clean(html) {
-    return html.replace(/(<br>)+$/, "").replace(/&nbsp;/g, " ").replace(/ {2,}/g, " ");
+    const t = document.createElement("template");
+    t.innerHTML = html;
+    t.content.querySelectorAll("span[style]").forEach((s) => {
+      if (s.attributes.length === 1) s.replaceWith(...s.childNodes);
+    });
+    t.content.querySelectorAll("*").forEach((el) => {
+      el.removeAttribute("style");
+      el.removeAttribute("spellcheck");
+      el.removeAttribute("contenteditable");
+      el.classList.remove("lpe-edit");
+      if (el.getAttribute("class") === "") el.removeAttribute("class");
+      if (el.hasAttribute("href")) el.setAttribute("href", relativeHref(el.getAttribute("href")));
+    });
+    return t.innerHTML.replace(/(<br>)+$/, "").replace(/&nbsp;/g, " ").replace(/ {2,}/g, " ");
   }
 
   function serialize(doc, src) {
@@ -101,7 +127,13 @@
     const raw = editables(doc);
     if (raw.length !== els.length) throw new Error("The page file changed while you were editing. Copy your text, reload, and try again.");
     let n = 0;
-    els.forEach((el, i) => { if (el.innerHTML !== originals[i]) { raw[i].innerHTML = clean(el.innerHTML); n++; } });
+    els.forEach((el, i) => {
+      if (el.innerHTML === originals[i]) return;
+      raw[i].innerHTML = clean(el.innerHTML);
+      raw[i].classList.remove("placeholder"); // once you write over a placeholder, it's real text
+      if (raw[i].getAttribute("class") === "") raw[i].removeAttribute("class");
+      n++;
+    });
     const res = await fetch("/__save", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path: location.pathname, html: serialize(doc, src) }),
@@ -139,6 +171,10 @@
   // ---------- editing behavior ----------
   // Links don't navigate while editing (so link text can be edited).
   document.addEventListener("click", (e) => { if (on && e.target.closest("a") && !e.target.closest("#lpe-bar")) e.preventDefault(); }, true);
+  // No dragging while editing: dragging text, links, or cards would move page structure around.
+  ["dragstart", "drop"].forEach((type) => {
+    document.addEventListener(type, (e) => { if (on) e.preventDefault(); }, true);
+  });
   // Enter would split the text into new boxes; only allow Shift+Enter line breaks.
   document.addEventListener("keydown", (e) => {
     if (!on || !e.target.closest || !e.target.closest(".lpe-edit")) return;
