@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphics Recursion Project · Loopidea</title>
+  <meta name="description" content="An 18-second Java animation built from recursive drawings, set to music. It became the intro to this website.">
+  <link rel="stylesheet" href="../css/style.css?v=13">
+</head>
+<body class="c-code">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">loopidea</a>
+      <nav class="nav">
+        <a href="../code.html" aria-current="page">Code</a>
+        <a href="../writing.html">Writing</a>
+        <a href="../papers.html">Papers</a>
+        <a href="../ideas.html">Ideas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="story-head">
+      <a class="back" href="../code.html">← Back to Code</a>
+      <p class="kicker">Code · Java · School project</p>
+      <h1>Graphics Recursion Project</h1>
+      <p class="dek">An 18-second animation in Java, built from recursive drawings and set to music. It became the intro to this website.</p>
+    </section>
+
+    <div class="story-grid">
+      <article class="story">
+        <figure class="lead video">
+          <a class="video-frame video-facade" href="https://www.youtube.com/watch?v=mXZqU-7l8qY" data-yt="mXZqU-7l8qY" aria-label="Play the animation (loads YouTube)">
+            <img src="https://i.ytimg.com/vi/mXZqU-7l8qY/maxresdefault.jpg" alt="A frame from the Graphics Recursion Project animation.">
+            <span class="play" aria-hidden="true">▶</span>
+          </a>
+          <figcaption>The full animation with its music. It's a lot better with the sound on.</figcaption>
+        </figure>
+        <h2>How it came to be</h2>
+        <p class="placeholder">The full story behind this project is coming soon.</p>
+      </article>
+
+      <aside class="side">
+        <section>
+          <h2 class="section-label">The pieces</h2>
+          <a class="piece-card" href="https://www.youtube.com/watch?v=mXZqU-7l8qY">
+            <div class="meta">Video · YouTube</div>
+            <h3>The animation</h3>
+            <p>The original Java version, with music</p>
+          </a>
+          <a class="piece-card" href="../index.html">
+            <div class="meta">JavaScript · This website</div>
+            <h3>The loopidea intro</h3>
+            <p>Parts of the animation, rebuilt to run in the browser when you open the site</p>
+          </a>
+        </section>
+
+        <section>
+          <h2 class="section-label">What happens in it</h2>
+          <ol class="scenes">
+            <li><span>0.0 s</span>A rotating zoom out of the Mandelbrot set</li>
+            <li><span>1.2 s</span>Recursive rotating squares</li>
+            <li><span>2.3 s</span>Recursive lava circles</li>
+            <li><span>3.4 s</span>Recursive arcs sweeping in from both sides</li>
+            <li><span>4.5 s</span>Recursive heptagons</li>
+            <li><span>5.6 s</span>3D icosahedra that fly onto an ∞ path</li>
+            <li><span>8.7 s</span>Waves of lava rising up the screen</li>
+            <li><span>9.7 s</span>Four explosions that pixelate and fade to black</li>
+            <li><span>11.6 s</span>Recursive circles zooming in and out</li>
+            <li><span>13.8 s</span>A smiley face :)</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // Click the thumbnail to swap in the YouTube player (nothing loads from YouTube until then).
+    document.querySelectorAll(".video-facade").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (document.documentElement.classList.contains("lpe-on")) return;
+        e.preventDefault();
+        var f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + a.dataset.yt + "?autoplay=1&rel=0";
+        f.title = "Graphics Recursion Project animation, with music";
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.allowFullscreen = true;
+        var box = document.createElement("div");
+        box.className = "video-frame";
+        box.appendChild(f);
+        a.replaceWith(box);
+      });
+    });
+  </script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Loopidea</span>
+      <span>Contact: <a class="email" data-u="hudson" data-d="loopidea.me" href="#">hudson [at] loopidea.me</a></span>
+      <script>document.querySelectorAll("a.email").forEach(function (a) { var e = a.dataset.u + "@" + a.dataset.d; a.href = "mailto:" + e; a.textContent = e; });</script>
+    </div>
+  </footer>
+</body>
+</html>

@@ -8,6 +8,7 @@ Personal site for code, writing, papers, and ideas. Plain static HTML/CSS, no bu
 - `code.html`, `writing.html`, `papers.html`, `ideas.html`: section pages, in that nav order, newest first.
 - Section pages show **creations** as wide alternating rows (`.rows > .row`: photo `.row-media`, or `.row-media.ph` with ∞ when there's no photo; then `.row-body` with meta, h2, a one-line hook, a `.pieces` list, and "Read the story →").
 - `projects/`: one story page per creation (e.g. `projects/saddle.html`): a two-column `.story-grid` with Hudson's story on the left (`article.story`) and `aside.side` on the right holding the pieces (`.piece-card`) and a photo `.gallery` (click a photo to enlarge it). Hudson writes the story text himself; leave a visible `.placeholder` until he does.
+- Videos: use the click-to-play `.video-facade` (YouTube thumbnail plus ▶; the script swaps in a youtube-nocookie iframe on click), as in `projects/recursion.html`, so nothing loads from YouTube until someone clicks.
 - `images/<creation>/`: photos, resized to at most 1600 px and re-encoded as JPEG. Re-encoding removes EXIF data, including GPS. Always do this for Hudson's photos, because the Colorado property's location must not be published.
 - `posts/`: one HTML page per full piece (stories, write-ups, longer ideas). Start from `posts/_template.html` and set the body class plus the "Back to" link to the right section.
 - `files/`: PDFs and downloads (papers)
