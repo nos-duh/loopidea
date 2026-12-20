@@ -32,6 +32,14 @@ while ($listener.IsListening) {
       $req.InputStream.CopyTo($proc.StandardInput.BaseStream)
       $proc.StandardInput.BaseStream.Flush()
     }
+    elseif ($req.HttpMethod -eq 'POST' -and $path -eq '/__still') {
+      # Save one still image (from still.html) into images/recursion/
+      $name = [IO.Path]::GetFileName($req.QueryString['name'])
+      $dir = Join-Path $root 'images\recursion'
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      $fs = [IO.File]::Create((Join-Path $dir $name)); $req.InputStream.CopyTo($fs); $fs.Close()
+      Write-Host "Saved images/recursion/$name"
+    }
     elseif ($req.HttpMethod -eq 'POST' -and $path -eq '/__end') {
       $proc.StandardInput.Close()
       $proc.WaitForExit()

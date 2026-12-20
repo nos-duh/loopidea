@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Still frames of the recursion animation</title>
+  <style>
+    body { background: #111; color: #ddd; font: 14px system-ui, sans-serif; padding: 1rem; }
+    .rp-stage, .hide { display: none; }
+    #out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #out canvas { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <!-- Draws chosen moments of js/recursion.js as 4:3 stills (the Code page's row photo shape).
+       ?t=7.5,7.8,7.95 previews those times; add &save=1&name=infinity.jpg to send the first one
+       to render-server.ps1, which saves it in images/recursion/. -->
+  <figure class="rp hide">
+    <div class="rp-stage"><canvas></canvas><button class="rp-big" hidden></button></div>
+    <button class="rp-play"></button><button class="rp-restart"></button>
+    <span class="rp-time"></span><button class="rp-full"></button>
+  </figure>
+  <div id="out"></div>
+  <script src="../js/recursion.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const times = (q.get("t") || "7.5,7.7,7.9").split(",").map(Number);
+    const W = +(q.get("w") || 1600), H = Math.round(W * 3 / 4);
+    times.forEach(async (t, i) => {
+      const frame = RPRender.frame(t, W); // 16:9 frame
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+      x.drawImage(frame, 0, (H - frame.height) / 2); // centered, black above and below
+      document.getElementById("out").appendChild(c);
+      if (i === 0 && q.get("save")) {
+        const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9));
+        await fetch("/__still?name=" + encodeURIComponent(q.get("name") || "still.jpg"), { method: "POST", body: blob });
+        document.title = "SAVED";
+      }
+    });
+  </script>
+</body>
+</html>
