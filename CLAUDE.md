@@ -10,6 +10,7 @@ Personal site for code, writing, papers, and ideas. Plain static HTML/CSS, no bu
 - `files/`: PDFs and downloads (papers)
 - `js/loop.js`: home page animation, ported from Hudson's Java graphics recursion project. A ~5 s intro (Mandelbrot zoom → recursive squares → recursive heptagons → icosahedra flying onto the ∞ path) plays once per visit (sessionStorage `loopidea-intro`) and can be skipped. Then the icosahedra loop on the ∞ path behind the hero title. Reduced-motion users get no intro and a still frame.
 - `css/style.css`: all styles. The palette is dark + lava site-wide (no light mode). Section colors come from the classes `c-code`, `c-writing`, `c-papers`, `c-ideas`.
+- `_editor/`: Hudson's click-to-edit text tool. Double-clicking `_editor/Edit site.cmd` runs `edit-server.ps1` (127.0.0.1:8090), which serves the site with `edit.js` injected, saves edited text back into the page's .html file, and can publish (it commits tracked .html files, pulls with rebase, and pushes). The folder starts with `_`, so GitHub Pages (Jekyll build) never publishes it. A save rewrites the page from its parsed source, which round-trips the current pages byte-for-byte. If you add new markup patterns (boolean attributes, unusual whitespace before `<head>` or after `</body>`), re-check that a save with no edits leaves the file unchanged.
 - Preview locally with the `site` launch config (`.claude/serve.ps1`, port 8080).
 
 ## Brand
