@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Saddle · Loopidea</title>
+  <meta name="description" content="A real saddle found on a ridge in Colorado in 2011, and the two pieces of writing it led to.">
+  <link rel="stylesheet" href="../css/style.css?v=12">
+</head>
+<body class="c-writing">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">loopidea</a>
+      <nav class="nav">
+        <a href="../code.html">Code</a>
+        <a href="../writing.html" aria-current="page">Writing</a>
+        <a href="../papers.html">Papers</a>
+        <a href="../ideas.html">Ideas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="story-head">
+      <a class="back" href="../writing.html">← Back to Writing</a>
+      <p class="kicker">Writing · Colorado · Found in 2011</p>
+      <h1>The Saddle</h1>
+      <p class="dek">A real saddle on a ridge on my grandpa’s Colorado property, and the two pieces of writing it led to.</p>
+    </section>
+
+    <div class="story-grid">
+      <article class="story">
+        <figure class="photo lead">
+          <img src="../images/saddle/ridge-2011.jpg" alt="A weathered leather saddle lying in the grass beside a large lichen-covered rock on a hillside, with pine trees behind it.">
+          <figcaption>The saddle on the ridge in 2011, from my parents’ hike.</figcaption>
+        </figure>
+        <h2>How it came to be</h2>
+        <p class="placeholder">The full story behind the saddle is coming soon. For now, “A Regret” tells most of it.</p>
+      </article>
+
+      <aside class="side">
+        <section>
+          <h2 class="section-label">The pieces</h2>
+          <a class="piece-card" href="../posts/a-regret.html">
+            <div class="meta">Personal essay</div>
+            <h3>A Regret</h3>
+            <p>The search for the saddle, and how it was found without me.</p>
+          </a>
+          <a class="piece-card" href="../posts/the-lone-saddle.html">
+            <div class="meta">Short story · Sophomore year</div>
+            <h3>The Lone Saddle</h3>
+            <p>A story about how a saddle might have ended up on that rock.</p>
+          </a>
+        </section>
+
+        <section>
+          <h2 class="section-label">Photos</h2>
+          <div class="gallery">
+            <figure class="photo">
+              <img src="../images/saddle/ridge-2011-top.jpg" alt="Looking down at the old saddle on the dirt next to a rock." loading="lazy">
+              <figcaption>Another photo from 2011, looking down at the saddle.</figcaption>
+            </figure>
+            <figure class="photo">
+              <img src="../images/saddle/found-again.jpg" alt="The saddle, more broken down, with its wooden frame showing through the leather." loading="lazy">
+              <figcaption>The saddle after it was found again.</figcaption>
+            </figure>
+            <figure class="photo wide">
+              <img src="../images/saddle/search-map.jpg" alt="A 3D satellite view of forested ridges and valleys." loading="lazy">
+              <figcaption>Searching for the ridge in a 3D satellite view.</figcaption>
+            </figure>
+            <figure class="photo wide">
+              <img src="../images/saddle/property.jpg" alt="A dirt road curving through a grassy meadow toward a cabin in a stand of aspens, with a forested hill behind." loading="lazy">
+              <figcaption>My grandpa’s property in Colorado.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog class="lightbox"><img alt=""><p></p></dialog>
+  <script>
+    // Click a photo to see it larger; click again or press Esc to close.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      document.querySelectorAll("figure.photo img").forEach(function (img) {
+        img.addEventListener("click", function () {
+          if (document.documentElement.classList.contains("lpe-on")) return;
+          box.querySelector("img").src = img.src;
+          box.querySelector("img").alt = img.alt;
+          var cap = img.closest("figure").querySelector("figcaption");
+          box.querySelector("p").textContent = cap ? cap.textContent : "";
+          box.showModal();
+        });
+      });
+      box.addEventListener("click", function () { box.close(); });
+    })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Loopidea</span>
+      <span>Contact: <a class="email" data-u="hudson" data-d="loopidea.me" href="#">hudson [at] loopidea.me</a></span>
+      <script>document.querySelectorAll("a.email").forEach(function (a) { var e = a.dataset.u + "@" + a.dataset.d; a.href = "mailto:" + e; a.textContent = e; });</script>
+    </div>
+  </footer>
+</body>
+</html>

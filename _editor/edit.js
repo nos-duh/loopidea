@@ -8,7 +8,7 @@
   // Text blocks that can be edited, plus a few inline bits (link text, tags, footer text).
   const BLOCK = "h1,h2,h3,h4,h5,h6,p,li,blockquote,figcaption,td,th,dt,dd,div.meta";
   const INLINE = "a,span.tag,.site-footer span";
-  const SKIP = ".site-header, #intro, .replay-intro, #lpe-bar, script, style, noscript";
+  const SKIP = ".site-header, #intro, .replay-intro, #lpe-bar, .lightbox, script, style, noscript";
   const UNSAFE = ".email, canvas, img, video, iframe, svg, button, input, textarea, select";
 
   // The same rules run on the live page and on the page's original source, so the lists line up.
@@ -84,11 +84,12 @@
     return html.replace(/(<br>)+$/, "").replace(/&nbsp;/g, " ").replace(/ {2,}/g, " ");
   }
 
-  function serialize(doc) {
+  function serialize(doc, src) {
     let html = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
     html = html.replace(/^(<!DOCTYPE html>\n<html[^>]*>)<head>/, "$1\n<head>");
     html = html.replace(/\s*<\/body><\/html>$/, "\n</body>\n</html>\n");
     html = html.replace(/ (defer|async|hidden|disabled|checked)=""/g, " $1");
+    if (src.includes("\r\n")) html = html.replace(/\n/g, "\r\n"); // keep Windows line endings if the file had them
     return html;
   }
 
@@ -103,7 +104,7 @@
     els.forEach((el, i) => { if (el.innerHTML !== originals[i]) { raw[i].innerHTML = clean(el.innerHTML); n++; } });
     const res = await fetch("/__save", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: location.pathname, html: serialize(doc) }),
+      body: JSON.stringify({ path: location.pathname, html: serialize(doc, src) }),
     });
     if (!res.ok) throw new Error(await res.text());
     originals = els.map((el) => el.innerHTML);
