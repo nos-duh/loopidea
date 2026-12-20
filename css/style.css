@@ -269,6 +269,7 @@ h2.section-label {
   transition: transform .5s ease;
 }
 a.row-media:hover img { transform: scale(1.03); }
+.row-media .infinity-canvas { width: 100%; height: 100%; display: block; background: #000; }
 .row-media.ph {
   display: grid; place-items: center; text-decoration: none;
   font: 700 3.5rem var(--serif); color: color-mix(in srgb, var(--c, var(--accent)) 55%, transparent);

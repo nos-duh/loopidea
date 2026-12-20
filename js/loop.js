@@ -361,14 +361,17 @@
     requestAnimationFrame(frame);
   }
   /* ---------- live hero ∞ ---------- */
-  function runHero(clock) {
-    const canvas = document.getElementById("hero-canvas");
+  // Also used for any <canvas class="infinity-canvas"> (e.g. the Code page's recursion row).
+  function runHero(clock, canvas) {
     if (!canvas) return;
     const st = setupCanvas(canvas);
     const { ctx } = st;
+    const small = canvas.id !== "hero-canvas"; // smaller frames get a margin so the ∞ isn't cut off
     const draw = (time) => {
       ctx.clearRect(0, 0, st.W, st.H);
-      drawInfinity(ctx, st.W, st.H, time, 0, HERO_ALPHA);
+      const m = small ? st.W * 0.07 : 0;
+      drawInfinity(ctx, st.W, st.H, time, 0, HERO_ALPHA,
+        small ? { x: m, y: m, w: st.W - 2 * m, h: st.H - 2 * m } : null);
     };
     if (reducedMotion) {
       draw(1.0);
@@ -410,6 +413,7 @@
   const replayBtn = document.querySelector(".replay-intro");
   if (replayBtn) replayBtn.addEventListener("click", replayIntro);
 
-  runHero(clock);
+  runHero(clock, document.getElementById("hero-canvas"));
+  document.querySelectorAll("canvas.infinity-canvas").forEach((c) => runHero(clock, c));
   runIntro(clock);
 })();
