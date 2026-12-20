@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Graphics Recursion Project · Loopidea</title>
   <meta name="description" content="An 18-second Java animation built from recursive drawings, set to music. It became the intro to this website.">
-  <link rel="stylesheet" href="../css/style.css?v=13">
+  <link rel="stylesheet" href="../css/style.css?v=14">
 </head>
 <body class="c-code">
   <header class="site-header">
@@ -30,12 +30,25 @@
 
     <div class="story-grid">
       <article class="story">
-        <figure class="lead video">
+        <figure class="lead rp">
+          <div class="rp-stage">
+            <canvas aria-label="The Graphics Recursion Project animation, running live"></canvas>
+            <button class="rp-big" type="button" aria-label="Play">▶</button>
+          </div>
+          <div class="rp-bar">
+            <button class="rp-play" type="button">▶ Play</button>
+            <button class="rp-restart" type="button">↺ Restart</button>
+            <span class="rp-time">0.0 / 18.0 s</span>
+            <button class="rp-full" type="button">⛶ Full screen</button>
+          </div>
+          <figcaption>The whole animation, rebuilt to run live in your browser at your screen's full resolution. Click a scene on the right to jump to it.</figcaption>
+        </figure>
+        <figure class="video">
           <a class="video-frame video-facade" href="https://www.youtube.com/watch?v=mXZqU-7l8qY" data-yt="mXZqU-7l8qY" aria-label="Play the animation (loads YouTube)">
             <img src="https://i.ytimg.com/vi/mXZqU-7l8qY/maxresdefault.jpg" alt="A frame from the Graphics Recursion Project animation.">
             <span class="play" aria-hidden="true">▶</span>
           </a>
-          <figcaption>The full animation with its music. It's a lot better with the sound on.</figcaption>
+          <figcaption>The original Java version with its music. It's a lot better with the sound on.</figcaption>
         </figure>
         <h2>How it came to be</h2>
         <p class="placeholder">The full story behind this project is coming soon.</p>
@@ -59,16 +72,16 @@
         <section>
           <h2 class="section-label">What happens in it</h2>
           <ol class="scenes">
-            <li><span>0.0 s</span>A rotating zoom out of the Mandelbrot set</li>
-            <li><span>1.2 s</span>Recursive rotating squares</li>
-            <li><span>2.3 s</span>Recursive lava circles</li>
-            <li><span>3.4 s</span>Recursive arcs sweeping in from both sides</li>
-            <li><span>4.5 s</span>Recursive heptagons</li>
-            <li><span>5.6 s</span>3D icosahedra that fly onto an ∞ path</li>
-            <li><span>8.7 s</span>Waves of lava rising up the screen</li>
-            <li><span>9.7 s</span>Four explosions that pixelate and fade to black</li>
-            <li><span>11.6 s</span>Recursive circles zooming in and out</li>
-            <li><span>13.8 s</span>A smiley face :)</li>
+            <li data-t="0"><span>0.0 s</span>A rotating zoom out of the Mandelbrot set</li>
+            <li data-t="1.2"><span>1.2 s</span>Recursive rotating squares</li>
+            <li data-t="2.32"><span>2.3 s</span>Recursive lava circles</li>
+            <li data-t="3.38"><span>3.4 s</span>Recursive arcs sweeping in from both sides</li>
+            <li data-t="4.48"><span>4.5 s</span>Recursive heptagons</li>
+            <li data-t="5.6"><span>5.6 s</span>3D icosahedra that fly onto an ∞ path</li>
+            <li data-t="8.7"><span>8.7 s</span>Waves of lava rising up the screen</li>
+            <li data-t="9.7"><span>9.7 s</span>Four explosions that pixelate and fade to black</li>
+            <li data-t="11.6"><span>11.6 s</span>Recursive circles zooming in and out</li>
+            <li data-t="13.8"><span>13.8 s</span>A smiley face :)</li>
           </ol>
         </section>
       </aside>
@@ -93,6 +106,7 @@
       });
     });
   </script>
+  <script src="../js/recursion.js?v=14"></script>
 
   <footer class="site-footer">
     <div class="wrap">
