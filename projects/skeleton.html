@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Skeleton Smoking a Cigarette · Loopidea</title>
+  <meta name="description" content="A story based on Vincent van Gogh's painting Skull of a Skeleton with Burning Cigarette.">
+  <link rel="stylesheet" href="../css/style.css?v=16">
+</head>
+<body class="c-writing">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">loopidea</a>
+      <nav class="nav">
+        <a href="../code.html">Code</a>
+        <a href="../writing.html" aria-current="page">Writing</a>
+        <a href="../papers.html">Papers</a>
+        <a href="../ideas.html">Ideas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="story-head">
+      <a class="back" href="../writing.html">← Back to Writing</a>
+      <p class="kicker">Writing · Based on a painting by Vincent van Gogh</p>
+      <h1>A Skeleton Smoking a Cigarette</h1>
+      <p class="dek">A story based on Van Gogh’s <em>Skull of a Skeleton with Burning Cigarette</em>.</p>
+    </section>
+
+    <div class="story-grid">
+      <article class="story">
+        <figure class="photo lead art">
+          <img src="../images/skeleton/painting.jpg" alt="Van Gogh's oil painting of a skeleton's skull and shoulders against a black background, with a lit cigarette held in its teeth.">
+          <figcaption>Vincent van Gogh, <em>Skull of a Skeleton with Burning Cigarette</em>, 1886. Van Gogh Museum, Amsterdam. Public domain.</figcaption>
+        </figure>
+        <h2>How it came to be</h2>
+        <p class="placeholder">Coming soon: how this painting turned into a story.</p>
+      </article>
+
+      <aside class="side">
+        <section>
+          <h2 class="section-label">The pieces</h2>
+          <a class="piece-card" href="../posts/a-skeleton-smoking-a-cigarette.html">
+            <div class="meta">Short story</div>
+            <h3>A Skeleton Smoking a Cigarette</h3>
+            <p>The story</p>
+          </a>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog class="lightbox"><img alt=""><p></p></dialog>
+  <script>
+    // Click a photo to see it larger; click again or press Esc to close.
+    (function () {
+      var box = document.querySelector(".lightbox");
+      document.querySelectorAll("figure.photo img").forEach(function (img) {
+        img.addEventListener("click", function () {
+          if (document.documentElement.classList.contains("lpe-on")) return;
+          box.querySelector("img").src = img.src;
+          box.querySelector("img").alt = img.alt;
+          var cap = img.closest("figure").querySelector("figcaption");
+          box.querySelector("p").textContent = cap ? cap.textContent : "";
+          box.showModal();
+        });
+      });
+      box.addEventListener("click", function () { box.close(); });
+    })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Loopidea</span>
+      <span>Contact: <a class="email" data-u="hudson" data-d="loopidea.me" href="#">hudson [at] loopidea.me</a></span>
+      <script>document.querySelectorAll("a.email").forEach(function (a) { var e = a.dataset.u + "@" + a.dataset.d; a.href = "mailto:" + e; a.textContent = e; });</script>
+    </div>
+  </footer>
+</body>
+</html>
