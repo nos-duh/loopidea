@@ -269,6 +269,17 @@ h2.section-label {
   transition: transform .5s ease;
 }
 a.row-media:hover img { transform: scale(1.03); }
+/* A logo centered on the lava card background (e.g. papers about a product). */
+.row-media.logo, figure.logo {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(30rem 16rem at 30% 110%, color-mix(in srgb, var(--c, var(--accent)) 22%, transparent), transparent 70%),
+    var(--card);
+}
+.row-media.logo img { width: 68%; height: auto; object-fit: contain; }
+figure.logo { margin: 0 0 2rem; padding: 3rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+figure.logo img { width: min(70%, 420px); display: block; }
+figure.logo figcaption { margin-top: 1.2rem; color: var(--muted); font-size: .85rem; }
 .row-media .infinity-canvas { width: 100%; height: 100%; display: block; background: #000; }
 .row-media.ph {
   display: grid; place-items: center; text-decoration: none;
